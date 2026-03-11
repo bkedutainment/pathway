@@ -1,0 +1,2327 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>김미래의 꿈길 - Pathway System v3.5</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&family=Pretendard:wght@400;700;900&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="db.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-light: #eef2ff;
+            --secondary: #ec4899;
+            --accent: #f59e0b;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            --mandalart-center: #818cf8;
+            --mandalart-sub: #c7d2fe;
+            --admin-bg: #1e293b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding: 0.5rem 0;
+            border-bottom: 2px solid var(--primary-light);
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            line-height: 1;
+            transition: 0.3s;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+            filter: brightness(1.2);
+        }
+
+        .header-left {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .header-center-actions {
+            display: flex;
+            gap: 1rem;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .log-btn-mini {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.5rem 1.2rem;
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 800;
+            font-size: 0.85rem;
+            transition: 0.2s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
+            background: white;
+            border: 2px solid var(--primary-light);
+        }
+
+        .log-btn-mini.diary {
+            background-color: #fef3c7;
+            border-color: #fcd34d;
+        }
+
+        .log-btn-mini.reading {
+            background-color: #d1fae5;
+            border-color: #6ee7b7;
+        }
+
+        .log-btn-mini.activity {
+            background-color: #e0f2fe;
+            border-color: #7dd3fc;
+        }
+
+        .log-btn-mini.portfolio {
+            background-color: #ede9fe;
+            border-color: #c4b5fd;
+        }
+
+        .log-btn-mini.login {
+            background-color: #ffedd5;
+            border-color: #fdba74;
+        }
+
+        .log-btn-mini.prof {
+            background-color: #fce7f3;
+            border-color: #f9a8d4;
+        }
+
+        .log-btn-mini:hover {
+            transform: translateY(-2px);
+            filter: brightness(0.95);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Removed Top Secret Style - replaced with pastel prof */
+
+        .user-meta {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 0.5rem 1.2rem;
+            border-radius: 50px;
+            border: 1px solid var(--border);
+        }
+
+        .lv-tag {
+            background: var(--accent);
+            color: white;
+            padding: 2px 10px;
+            border-radius: 8px;
+            font-weight: 900;
+            font-size: 0.75rem;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 28px;
+            padding: 1.2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 1rem;
+        }
+
+        /* Holland Radar Chart */
+        .radar-box {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .radar-svg {
+            width: 160px;
+            height: 160px;
+        }
+
+        /* Mandalart */
+        .mandalart-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            aspect-ratio: 1.1/1;
+        }
+
+        .mandala-cell {
+            background: var(--mandalart-sub);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            font-size: 0.85rem;
+            text-align: center;
+            font-weight: 700;
+            color: #4338ca;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .mandala-cell.center {
+            background: var(--mandalart-center);
+            color: white;
+            font-size: 1.3rem;
+            box-shadow: 0 5px 20px rgba(129, 140, 248, 0.4);
+        }
+
+        .mandala-cell:hover {
+            transform: scale(1.03);
+            filter: brightness(1.05);
+        }
+
+        .badge-bar {
+            display: flex;
+            gap: 10px;
+        }
+
+        .badge-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.4;
+        }
+
+        .badge-circle.active {
+            opacity: 1;
+            background: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border: 2px solid #fbbf24;
+        }
+
+        .timeline-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.2rem;
+            margin-top: 1rem;
+        }
+
+        .log-item {
+            background: white;
+            padding: 1.4rem;
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            border-left: 8px solid var(--primary);
+        }
+
+        .log-item.reading {
+            border-left-color: #10b981;
+        }
+
+        .log-item.activity {
+            border-left-color: #3b82f6;
+        }
+
+        /* MODALS */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 3rem;
+            border-radius: 40px;
+            width: 90%;
+            max-width: 550px;
+            position: relative;
+            animation: modalPop 0.3s;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            font-size: 1.8rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: var(--text-muted);
+        }
+
+        @keyframes modalPop {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group input,
+        .input-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2.5px solid var(--primary-light);
+            border-radius: 18px;
+            font-family: inherit;
+            font-size: 1.05rem;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 1.2rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-weight: 800;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        /* Diary Specific Design */
+        .diary-paper {
+            background: #fffdf0;
+            background-image: linear-gradient(#e1e9f6 1px, transparent 1px);
+            background-size: 100% 2.2rem;
+            padding: 2.2rem 1.5rem 1rem 1.5rem;
+            border-radius: 10px;
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.05);
+            min-height: 350px;
+            position: relative;
+            line-height: 2.2rem;
+            font-family: 'Nanum Brush Script', cursive;
+            font-size: 1.8rem;
+            color: #2c3e50;
+        }
+
+        .diary-paper::before {
+            content: '';
+            position: absolute;
+            left: 3rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #ffb3b3;
+            opacity: 0.5;
+        }
+
+        #d-text {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            resize: none;
+            font-family: inherit;
+            font-size: inherit;
+            line-height: inherit;
+            padding: 0;
+            color: inherit;
+        }
+
+        .diary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #333;
+            padding-bottom: 0.5rem;
+            font-family: 'Nanum Brush Script', cursive;
+        }
+
+        .weather-selector {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .weather-icon {
+            font-size: 1.2rem;
+            cursor: pointer;
+            opacity: 0.3;
+            transition: 0.2s;
+        }
+
+        .weather-icon.active {
+            opacity: 1;
+            transform: scale(1.2);
+        }
+
+        @media (max-width: 1100px) {
+            .header-center-actions {
+                display: none;
+            }
+
+            .grid-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Cornell Note System (For Reading Records) */
+        .cornell-modal-content {
+            background: #ffffff;
+            padding: 0 !important;
+            border-radius: 20px !important;
+            max-width: 850px !important;
+            width: 95% !important;
+            border: none !important;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
+        }
+
+        .cornell-paper {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            grid-template-rows: auto 1fr 160px;
+            grid-template-areas:
+                "header header"
+                "cues notes"
+                "summary summary";
+            min-height: 650px;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+        }
+
+        .cp-header {
+            grid-area: header;
+            background: #f8fafc;
+            padding: 1.5rem 2rem;
+            border-bottom: 2px solid #1e293b;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cp-cues {
+            grid-area: cues;
+            background: #fdfdfd;
+            border-right: 2px solid #1e293b;
+            padding: 1.5rem;
+        }
+
+        .cp-notes {
+            grid-area: notes;
+            background: #ffffff;
+            padding: 1.5rem;
+        }
+
+        .cp-summary {
+            grid-area: summary;
+            background: #f8fafc;
+            border-top: 2px solid #1e293b;
+            padding: 1.2rem 2rem;
+        }
+
+        .cp-label {
+            font-size: 0.7rem;
+            font-weight: 900;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.8rem;
+            display: block;
+        }
+
+        .cp-input-title {
+            width: 100%;
+            font-size: 1.8rem;
+            font-weight: 900;
+            border: none;
+            background: transparent;
+            outline: none;
+            color: #1e293b;
+            font-family: inherit;
+        }
+
+        .cp-textarea {
+            width: 100%;
+            height: calc(100% - 30px);
+            border: none;
+            background: transparent;
+            outline: none;
+            resize: none;
+            font-family: 'Pretendard', sans-serif;
+            font-size: 1rem;
+            line-height: 1.7;
+            color: #334155;
+        }
+
+        .cp-save-btn {
+            background: #1e293b;
+            color: white;
+            padding: 0.8rem 2.5rem;
+            border-radius: 12px;
+            border: none;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .cp-save-btn:hover {
+            background: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.2);
+        }
+
+        /* Activity Report System (4-Step Vertical) */
+        .activity-modal-content {
+            background: #f1f5f9 !important;
+            padding: 0 !important;
+            border-radius: 30px !important;
+            max-width: 700px !important;
+            width: 95% !important;
+            border: none !important;
+            overflow: hidden;
+        }
+
+        .activity-report {
+            display: flex;
+            flex-direction: column;
+            height: 85vh;
+            max-height: 800px;
+        }
+
+        .ar-header {
+            background: var(--primary);
+            color: white;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ar-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .ar-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-left: 6px solid var(--primary);
+        }
+
+        .ar-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .ar-textarea {
+            width: 100%;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1rem;
+            font-family: inherit;
+            resize: none;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .ar-textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        .image-uploader-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .img-upload-box {
+            aspect-ratio: 1;
+            border: 2px dashed #cbd5e1;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+            background: #f8fafc;
+            color: #94a3b8;
+            font-size: 0.8rem;
+            gap: 0.5rem;
+        }
+
+        .img-upload-box:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .ar-footer {
+            padding: 1.5rem 2rem;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        /* Portfolio Report Modal */
+        .portfolio-modal-content {
+            background: #f8fafc !important;
+            padding: 0 !important;
+            border-radius: 20px !important;
+            max-width: 1000px !important;
+            width: 95% !important;
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: none !important;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.12) !important;
+        }
+
+        .port-header {
+            background: #ffffff;
+            padding: 2rem 3rem;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .port-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 3rem;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 2.5rem;
+        }
+
+        .port-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f1f5f9;
+        }
+
+        .port-stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .port-stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 15px;
+        }
+
+        .port-stat-val {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--primary);
+            display: block;
+        }
+
+        .port-stat-lab {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .port-timeline-mini {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .pt-item {
+            padding-left: 1rem;
+            border-left: 3px solid var(--primary-light);
+            position: relative;
+        }
+
+        .pt-item::before {
+            content: '';
+            position: absolute;
+            left: -6px;
+            top: 0;
+            width: 9px;
+            height: 9px;
+            background: var(--primary);
+            border-radius: 50%;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    <div id="main-ui">
+        <div class="container">
+            <header>
+                <div class="header-left">
+                    <span class="lv-tag" id="lv-display"
+                        style="width: fit-content; font-size: 0.7rem; padding: 1px 8px;">LV.2 우수 탐험대원</span>
+                    <div class="logo" style="cursor: pointer;" onclick="switchView('dashboard')">
+                        <i data-lucide="compass"></i> <span id="main-title-display">김미래의 꿈길</span>
+                    </div>
+                </div>
+
+                <div class="header-center-actions"
+                    style="position: static; transform: none; display: flex; gap: 0.6rem; flex: 1; justify-content: flex-end; margin-left: 2rem;">
+                    <a href="javascript:void(0)" class="log-btn-mini diary" onclick="openModal('diaryModal')">
+                        <i data-lucide="pencil" style="width:14px"></i> 나의 하루
+                    </a>
+                    <a href="javascript:void(0)" class="log-btn-mini reading" onclick="openModal('readingModal')">
+                        <i data-lucide="book" style="width:14px"></i> 매일 독서
+                    </a>
+                    <a href="javascript:void(0)" class="log-btn-mini activity" onclick="openModal('activityModal')">
+                        <i data-lucide="rocket" style="width:14px"></i> 매월 활동
+                    </a>
+                    <a href="javascript:void(0)" class="log-btn-mini portfolio" onclick="openPortfolio()">
+                        <i data-lucide="file-text" style="width:14px"></i> 포트폴리오
+                    </a>
+                    <a href="javascript:void(0)" class="log-btn-mini login active" id="dream-plan-btn"
+                        style="display:none; background:#ecfdf5; border-color:#10b981; color:#065f46;"
+                        onclick="openDreamPlanning()">
+                        <i data-lucide="edit-3" style="width:14px"></i> 꿈 설계
+                    </a>
+                    <a href="javascript:void(0)" class="log-btn-mini login" id="auth-btn" onclick="handleAuthAction()">
+                        <i data-lucide="log-in" id="auth-icon" style="width:14px"></i> <span id="auth-text">LOGIN</span>
+                    </a>
+                    <a href="javascript:void(0)" class="log-btn-mini prof" onclick="openModal('adminAuthModal')">
+                        <i data-lucide="lock" style="width:14px"></i> PROF
+                    </a>
+                </div>
+            </header>
+
+            <main>
+                <!-- Dashboard View -->
+                <div id="dashboard-view">
+                    <div class="grid-layout">
+                        <!-- 능력치 분석 섹션 (성격, 학습유형, 진로흥미 모두 포함) -->
+                        <section class="card">
+                            <div
+                                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem">
+                                <h2><i data-lucide="sparkles" style="color:var(--accent)"></i> 나의 성향</h2>
+                                <div class="badge-bar" id="badge-display-bar">
+                                    <!-- JS에서 동적 생성 -->
+                                </div>
+                            </div>
+
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.8rem">
+                                <div
+                                    style="background:#eef2ff; border:1px solid #c7d2fe; padding:0.8rem; border-radius:20px; text-align:center">
+                                    <h4 style="font-size:0.75rem; color:var(--text-muted); margin-bottom:0.3rem">
+                                        성격(MBTI)
+                                    </h4>
+                                    <div id="mbti-val" style="font-size:1.3rem; font-weight:900; color:var(--primary)">
+                                        ENFJ
+                                    </div>
+                                </div>
+                                <div
+                                    style="background:#fae8ff; border:1px solid #f5d0fe; padding:0.8rem; border-radius:20px; text-align:center">
+                                    <h4 style="font-size:0.75rem; color:var(--text-muted); margin-bottom:0.3rem">
+                                        학습유형(U&I)
+                                    </h4>
+                                    <div id="learning-val" style="font-size:1rem; font-weight:800; color:#d946ef">행동추구형
+                                    </div>
+                                </div>
+
+                                <!-- Holland Chart -->
+                                <div
+                                    style="display: flex; flex-direction: column; align-items: center; background:#fff7ed; border:1px solid #ffedd5; border-radius:20px; padding: 0.5rem;">
+                                    <h4 style="font-size:0.75rem; color:var(--text-muted); margin-bottom:0.5rem">
+                                        진로흥미(Holland)
+                                    </h4>
+                                    <div class="radar-box">
+                                        <svg id="radar-chart" class="radar-svg" viewBox="0 0 200 200"></svg>
+                                    </div>
+                                </div>
+
+                                <!-- Organic Word Cloud (Resized to match Holland) -->
+                                <div
+                                    style="display: flex; flex-direction: column; align-items: center; justify-content: center; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 20px; padding: 0.5rem; position: relative; overflow: hidden;">
+                                    <h4
+                                        style="font-size:0.75rem; color:var(--text-muted); margin-bottom:0.5rem; font-weight: 800; z-index: 10;">
+                                        <i data-lucide="brain-circuit" style="width:14px; vertical-align: middle;"></i>
+                                        성장의
+                                        단서
+                                    </h4>
+                                    <div id="keyword-cloud" style="position: relative; width: 100%; height: 180px;">
+                                        <!-- JS에서 유기적으로 배치 -->
+                                    </div>
+                                </div>
+
+                                <div
+                                    style="grid-column: span 2; background:#f0fdf4; border:1px solid #dcfce7; padding:0.8rem; border-radius:20px; text-align:center">
+                                    <h4 style="font-size:0.75rem; color:var(--text-muted); margin-bottom:0.3rem">청소년
+                                        직업흥미검사
+                                    </h4>
+                                    <div id="vocational-val" style="font-size:1rem; font-weight:800; color:#16a34a">
+                                        기계/기술
+                                        (R) & 예술/문화 (A)</div>
+                                </div>
+                            </div>
+
+                            <div
+                                style="border: 2px dashed var(--primary); padding:1rem; border-radius:20px; font-size:0.85rem; margin-top:1rem; line-height:1.5">
+                                <strong style="color:var(--primary)">💡 Prof. B.K Advice:</strong><br><br>
+                                <span id="advice-content">미래 대원은 상상력이 풍부하네요! 예술형 능력이 높으니 나의 지도의 '작가' 목표에 집중해봐요!</span>
+                            </div>
+                        </section>
+
+                        <section class="card">
+                            <div
+                                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem">
+                                <h2><i data-lucide="map" style="color:var(--primary)"></i> 나의 지도</h2>
+                                <button onclick="alert('꿈 지도를 이미지로 멋지게 저장했습니다!')"
+                                    style="padding:4px 12px; border-radius:50px; border:none; background:#475569; color:white; font-size:0.75rem; cursor:pointer">📸
+                                    소장</button>
+                            </div>
+                            <div class="mandalart-grid" id="mandala-grid"></div>
+
+                            <!-- Career Recommendations (Moved below Mandalart) -->
+                            <div
+                                style="background: var(--bg-main); border: 2px solid var(--primary-light); padding: 1.2rem; border-radius: 20px; margin-top: 2rem;">
+                                <h4
+                                    style="font-size:0.95rem; color:var(--primary); margin-bottom:1rem; font-weight: 800; display:flex; align-items:center; gap:0.5rem">
+                                    <i data-lucide="compass" style="width:18px;"></i> 내 꿈의 이정표 (추천 진로)
+                                </h4>
+                                <div id="career-match-container"
+                                    style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+                                    <!-- JS에서 추천 직업 채움 -->
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <section class="card">
+                        <h2><i data-lucide="history" style="color:var(--primary)"></i> 성장의 발자취 (Timeline)</h2>
+                        <div class="timeline-grid" id="timeline-box"></div>
+                    </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- [MODALS] -->
+    <div id="adminAuthModal" class="modal">
+        <div class="modal-content" style="max-width:400px; text-align:center;">
+            <button class="close-btn" onclick="closeModal('adminAuthModal')">&times;</button>
+            <h2 style="color:var(--primary); margin-bottom:1.5rem;"><i data-lucide="shield-check"></i> 대장님 인증</h2>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">비밀번호를 입력하여 관리실에 입장하세요.</p>
+            <div class="input-group"><input type="password" id="admin-pw" placeholder="비밀번호 (초기값: 1234)"
+                    style="text-align:center;"></div>
+            <button class="btn-submit" onclick="checkAdminPw()">인증 및 입장</button>
+        </div>
+    </div>
+
+
+    <style>
+        .admin-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.8rem 1rem;
+            color: #94a3b8;
+            text-decoration: none;
+            font-weight: 700;
+            border-radius: 8px;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .admin-nav-item:hover {
+            background: #334155;
+            color: white;
+        }
+
+        .admin-nav-item.active {
+            background: #6366f1;
+            color: white;
+        }
+
+        .admin-nav-item i {
+            width: 18px;
+        }
+
+        .admin-table-row:hover {
+            background: #f8fafc;
+        }
+
+        .admin-badge {
+            padding: 4px 10px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 800;
+        }
+
+        .admin-badge.diary {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .admin-badge.reading {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .admin-badge.activity {
+            background: #e0f2fe;
+            color: #075985;
+        }
+    </style>
+
+
+    <div id="diaryModal" class="modal">
+        <div class="modal-content"
+            style="max-width: 650px; padding: 2rem; background: #634d3d; border-radius: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);">
+            <button class="close-btn" onclick="closeModal('diaryModal')"
+                style="color:white; top:1rem; right:1rem;">&times;</button>
+            <div class="diary-header" style="color:white; border-color:rgba(255,255,255,0.3);">
+                <span id="diary-date" style="font-size:1.8rem;">2026. 03. 02.</span>
+                <div class="weather-selector">
+                    <span class="weather-icon active" onclick="setWeather(this)">☀️</span>
+                    <span class="weather-icon" onclick="setWeather(this)">☁️</span>
+                    <span class="weather-icon" onclick="setWeather(this)">🌧️</span>
+                    <span class="weather-icon" onclick="setWeather(this)">❄️</span>
+                </div>
+            </div>
+            <div class="diary-paper">
+                <textarea id="d-text" placeholder="속삭이고 싶은 오늘의 이야기를 적어보세요..."></textarea>
+            </div>
+            <button class="btn-submit" onclick="addDemoLog('diary')"
+                style="margin-top:1.5rem; background:var(--accent); color: #634d3d;">일기장 덮기 (저장 +20 EXP)</button>
+        </div>
+    </div>
+    <div id="readingModal" class="modal">
+        <div class="modal-content cornell-modal-content">
+            <button class="close-btn" onclick="closeModal('readingModal')" style="z-index: 10;">&times;</button>
+            <div class="cornell-paper">
+                <header class="cp-header">
+                    <div style="flex:1">
+                        <span class="cp-label">Book Title</span>
+                        <input type="text" id="r-title" class="cp-input-title" placeholder="무슨 책을 읽었나요?">
+                    </div>
+                    <div style="text-align: right">
+                        <span class="cp-label">Date</span>
+                        <div id="r-current-date" style="font-weight: 700; color: #475569;">2026. 03. 02.</div>
+                    </div>
+                </header>
+
+                <section class="cp-cues">
+                    <span class="cp-label">Keywords / Questions</span>
+                    <textarea id="r-cue" class="cp-textarea" placeholder="핵심 단어나 질문을 적어보세요..."></textarea>
+                </section>
+
+                <section class="cp-notes">
+                    <span class="cp-label">Notes</span>
+                    <textarea id="r-notes" class="cp-textarea" placeholder="자세한 내용을 기록해보세요..."></textarea>
+                </section>
+
+                <footer class="cp-summary">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end; gap: 2rem;">
+                        <div style="flex:1">
+                            <span class="cp-label">Summary</span>
+                            <textarea id="r-summary" class="cp-textarea" style="height: 70px;"
+                                placeholder="오늘 읽은 내용을 한 문장으로 요약한다면?"></textarea>
+                        </div>
+                        <button class="cp-save-btn" onclick="addDemoLog('reading')">
+                            <i data-lucide="save" style="width:18px"></i> 지식 보물 저장
+                        </button>
+                    </div>
+                </footer>
+            </div>
+        </div>
+    </div>
+    <div id="activityModal" class="modal">
+        <div class="modal-content activity-modal-content">
+            <button class="close-btn" onclick="closeModal('activityModal')"
+                style="color:white; top:1.2rem; right:1.5rem; z-index:100;">&times;</button>
+            <div class="activity-report">
+                <header class="ar-header">
+                    <div>
+                        <h2 style="font-size:1.5rem; font-weight:900;">🚀 체험 활동 보고서</h2>
+                        <input type="text" id="a-title" placeholder="활동 제목을 입력하세요"
+                            style="background:rgba(255,255,255,0.2); border:none; color:white; padding:5px 10px; border-radius:5px; width:250px; outline:none; font-family:inherit; margin-top:5px;">
+                    </div>
+                </header>
+
+                <div class="ar-body">
+                    <!-- 1단: 체험 전 조사 -->
+                    <section class="ar-section">
+                        <label class="ar-label"><i data-lucide="search"></i> 1. 체험 전 조사</label>
+                        <textarea id="a-pre" class="ar-textarea" rows="2"
+                            placeholder="가기 전에 무엇을 찾아봤나요? 예상되는 것은 무엇인가요?"></textarea>
+                    </section>
+
+                    <!-- 2단: 체험 활동 내용 -->
+                    <section class="ar-section" style="border-left-color: #10b981;">
+                        <label class="ar-label" style="color: #10b981;"><i data-lucide="camera"></i> 2. 체험 활동 내용</label>
+                        <textarea id="a-content" class="ar-textarea" rows="4"
+                            placeholder="어떤 활동을 했는지 자세히 기록해봐요!"></textarea>
+
+                        <div class="image-uploader-grid">
+                            <div class="img-upload-box" onclick="handleImageUpload(0)">
+                                <i data-lucide="plus" style="width:24px;"></i>
+                                <span>사진 1</span>
+                            </div>
+                            <div class="img-upload-box" onclick="handleImageUpload(1)">
+                                <i data-lucide="plus" style="width:24px;"></i>
+                                <span>사진 2</span>
+                            </div>
+                            <div class="img-upload-box" onclick="handleImageUpload(2)">
+                                <i data-lucide="plus" style="width:24px;"></i>
+                                <span>사진 3</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 3단: 체험 후 느낀점 -->
+                    <section class="ar-section" style="border-left-color: #f59e0b;">
+                        <label class="ar-label" style="color: #f59e0b;"><i data-lucide="heart"></i> 3. 체험 후 느낀점</label>
+                        <textarea id="a-feeling" class="ar-textarea" rows="2"
+                            placeholder="활동을 통해 무엇을 느끼고 배웠나요?"></textarea>
+                    </section>
+
+                    <!-- 4단: 다음 활동 시 보완점 -->
+                    <section class="ar-section" style="border-left-color: #ec4899;">
+                        <label class="ar-label" style="color: #ec4899;"><i data-lucide="refresh-cw"></i> 4. 다음
+                            보완점</label>
+                        <textarea id="a-fix" class="ar-textarea" rows="2"
+                            placeholder="다음에 다시 한다면 어떤 점을 더 잘하고 싶나요?"></textarea>
+                    </section>
+                </div>
+
+                <footer class="ar-footer">
+                    <button class="btn-submit" onclick="addDemoLog('activity')"
+                        style="width:200px; background:var(--primary);">보고서 제출 (+100 EXP)</button>
+                </footer>
+            </div>
+        </div>
+    </div>
+    <div id="loginModal" class="modal">
+        <div class="modal-content" style="max-width: 400px; text-align: center; border-radius: 30px; padding: 2.5rem;">
+            <button class="close-btn" onclick="closeModal('loginModal')">&times;</button>
+            <div
+                style="background: var(--primary-light); width: 70px; height: 70px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem;">
+                <i data-lucide="user" style="width: 35px; color: var(--primary);"></i>
+            </div>
+            <h2 style="margin-bottom: 0.5rem; font-weight: 900;">탐험대 로그인</h2>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 2rem;">대원님의 이름을 입력하고 탐험을 계속하세요!</p>
+
+            <div style="text-align: left; margin-bottom: 1.5rem;">
+                <label style="font-size: 0.8rem; font-weight: 700; color: #64748b; margin-left: 0.5rem;">대원 이름</label>
+                <input type="text" id="login-name" value="김미래"
+                    style="width: 100%; padding: 1rem; border-radius: 15px; border: 2px solid #e2e8f0; margin-top: 0.5rem; outline: none; font-weight: 700;">
+            </div>
+
+            <button class="btn-submit" onclick="loginStudent()" style="width: 100%; padding: 1rem; font-size: 1rem;">탐험
+                시작하기</button>
+        </div>
+    </div>
+
+    <div id="myPageModal" class="modal">
+        <div class="modal-content" style="max-width: 500px; border-radius: 30px; padding: 0; overflow: hidden;">
+            <div style="background: var(--primary); height: 120px; position: relative;">
+                <button class="close-btn" onclick="closeModal('myPageModal')"
+                    style="color: white; border-color: rgba(255,255,255,0.3); top: 1rem; right: 1rem;">&times;</button>
+            </div>
+            <div style="padding: 0 2rem 2rem; margin-top: -60px; text-align: center;">
+                <div id="profile-img-container" onclick="triggerProfileUpload()"
+                    style="width: 120px; height: 120px; border-radius: 50%; border: 5px solid white; background: #f1f5f9; margin: 0 auto 1rem; position: relative; cursor: pointer; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.1);">
+                    <img id="my-profile-pic" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix"
+                        style="width: 100%; height: 100%; object-fit: cover;">
+                    <div style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.5); color: white; font-size: 0.6rem; padding: 4px 0; opacity: 0; transition: 0.3s;"
+                        id="pic-edit-hint">EDIT</div>
+                </div>
+                <h2 id="my-name-display" style="font-weight: 900; font-size: 1.5rem; margin-bottom: 0.2rem;">김미래 대원</h2>
+                <div id="my-lv-display"
+                    style="font-size: 0.9rem; color: var(--primary); font-weight: 700; margin-bottom: 1.5rem;">LV.2 꿈의
+                    지도제작자</div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem;">
+                    <div style="background: #f8fafc; padding: 1rem; border-radius: 20px; border: 1px solid #e2e8f0;">
+                        <div style="font-size: 0.75rem; color: #64748b; margin-bottom: 0.3rem;">총 활동 점수</div>
+                        <div id="my-exp-total" style="font-size: 1.2rem; font-weight: 900; color: var(--primary);">2,450
+                            XP</div>
+                    </div>
+                    <div style="background: #f8fafc; padding: 1rem; border-radius: 20px; border: 1px solid #e2e8f0;">
+                        <div style="font-size: 0.75rem; color: #64748b; margin-bottom: 0.3rem;">획득한 배지</div>
+                        <div id="my-badge-count" style="font-size: 1.2rem; font-weight: 900; color: #f59e0b;">3개</div>
+                    </div>
+                </div>
+
+                <div
+                    style="border-top: 1px solid #f1f5f9; padding-top: 1.5rem; display: flex; flex-direction: column; gap: 0.8rem;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem;">
+                        <button class="btn-submit" onclick="exportData()"
+                            style="background: #64748b; font-size: 0.85rem; padding: 0.8rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem;">
+                            <i data-lucide="download" style="width: 16px;"></i> 데이터 백업
+                        </button>
+                        <button class="btn-submit" onclick="document.getElementById('import-input').click()"
+                            style="background: #94a3b8; font-size: 0.85rem; padding: 0.8rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem;">
+                            <i data-lucide="upload" style="width: 16px;"></i> 데이터 복구
+                        </button>
+                        <input type="file" id="import-input" style="display: none;" accept=".json"
+                            onchange="importData(this)">
+                    </div>
+                    <button class="btn-submit" onclick="logoutStudent()"
+                        style="background: #ef4444; width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                        <i data-lucide="log-out" style="width: 18px;"></i> 로그아웃
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="mandalaModal" class="modal">
+        <div class="modal-content" style="max-width: 500px; text-align: center;">
+            <button class="close-btn" onclick="closeModal('mandalaModal')">&times;</button>
+            <h2 style="margin-bottom: 1rem;">🎯 목표 수정</h2>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">새로운 목표를 한 문장으로 압축해서 적어주세요!
+            </p>
+            <input type="hidden" id="m-idx">
+            <input type="text" id="m-text"
+                style="width: 100%; font-size: 1.8rem; padding: 1.2rem; border-radius: 20px; border: 3px solid var(--primary-light); text-align: center; font-weight: 800; color: var(--primary); outline: none; transition: 0.3s;"
+                onfocus="this.style.borderColor='var(--primary)'"
+                onblur="this.style.borderColor='var(--primary-light)'">
+            <button class="btn-submit" onclick="saveDemoMandala()"
+                style="margin-top: 2rem; width: 100%; font-size: 1.1rem;">지도 업데이트</button>
+        </div>
+    </div>
+
+    <div id="planning-view" style="display: none; background: #e2e8f0; min-height: 100vh; padding: 3rem 0;">
+        <div
+            style="max-width: 1000px; margin: 0 auto; background: white; box-shadow: 0 0 40px rgba(0,0,0,0.1); border-radius: 4px; position: relative; display: flex; flex-direction: column;">
+
+            <!-- Document Header -->
+            <header
+                style="padding: 3rem 4rem; border-bottom: 2px solid #334155; display: flex; justify-content: space-between; align-items: flex-end;">
+                <div>
+                    <h1
+                        style="font-size: 2.5rem; font-weight: 900; color: #1e293b; letter-spacing: -1px; margin-bottom: 0.5rem;">
+                        STRATEGIC DREAM PLAN</h1>
+                    <p style="color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 2px;">Dream
+                        Pathway System | Official Document</p>
+                </div>
+                <div style="text-align: right; color: #64748b;">
+                    <div style="font-weight: 800; font-size: 0.9rem;">DOC ID: <span id="dp-doc-id">PATH-2026-0302</span>
+                    </div>
+                    <div style="font-size: 0.8rem;">ISSUED: 2026. 03. 02.</div>
+                </div>
+            </header>
+
+            <div style="display: flex; flex: 1;">
+                <!-- Sidebar Navigation -->
+                <aside style="width: 200px; border-right: 1px solid #e2e8f0; padding: 2rem 0; background: #f8fafc;">
+                    <nav style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <a href="#dp-sec-1"
+                            style="padding: 0.8rem 2rem; color: #475569; text-decoration: none; font-weight: 700; font-size: 0.85rem; border-right: 3px solid transparent; transition: 0.2s;">01.
+                            PROFILE</a>
+                        <a href="#dp-sec-2"
+                            style="padding: 0.8rem 2rem; color: #475569; text-decoration: none; font-weight: 700; font-size: 0.85rem; border-right: 3px solid transparent; transition: 0.2s;">02.
+                            MANDALART</a>
+                        <a href="#dp-sec-3"
+                            style="padding: 0.8rem 2rem; color: #475569; text-decoration: none; font-weight: 700; font-size: 0.85rem; border-right: 3px solid transparent; transition: 0.2s;">03.
+                            ACTIVITY LOG</a>
+                    </nav>
+                </aside>
+
+                <!-- Document Body -->
+                <div style="flex: 1; padding: 3rem 4rem;">
+
+                    <!-- Section 01: Profile -->
+                    <section id="dp-sec-1" style="margin-bottom: 4rem;">
+                        <h2
+                            style="font-size: 1.25rem; font-weight: 900; color: #334155; border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem; margin-bottom: 2rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <span
+                                style="background: #334155; color: white; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 4px; font-size: 0.75rem;">01</span>
+                            개인 성향 분석 (Personal Profile)
+                        </h2>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                            <div class="field-box">
+                                <label class="field-label">MBTI 성격유형</label>
+                                <input type="text" id="dp-mbti" class="field-input" placeholder="예: ENFJ">
+                            </div>
+                            <div class="field-box">
+                                <label class="field-label">U&I 학습유형</label>
+                                <input type="text" id="dp-learning" class="field-input" placeholder="예: 행동추구형">
+                            </div>
+                        </div>
+
+                        <div
+                            style="background: #f8fafc; padding: 2rem; border: 1px dashed #cbd5e1; border-radius: 8px;">
+                            <label class="field-label" style="margin-bottom: 1.5rem; display: block;">Holland 진로흥미 지점
+                                (Radar-Plot Data)</label>
+                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;">
+                                <div class="field-box small">
+                                    <label class="field-label-mini">실재형 (R)</label>
+                                    <input type="number" id="dp-h0" class="field-input-mini">
+                                </div>
+                                <div class="field-box small">
+                                    <label class="field-label-mini">탐구형 (I)</label>
+                                    <input type="number" id="dp-h1" class="field-input-mini">
+                                </div>
+                                <div class="field-box small">
+                                    <label class="field-label-mini">예술형 (A)</label>
+                                    <input type="number" id="dp-h2" class="field-input-mini">
+                                </div>
+                                <div class="field-box small">
+                                    <label class="field-label-mini">사회형 (S)</label>
+                                    <input type="number" id="dp-h3" class="field-input-mini">
+                                </div>
+                                <div class="field-box small">
+                                    <label class="field-label-mini">기업형 (E)</label>
+                                    <input type="number" id="dp-h4" class="field-input-mini">
+                                </div>
+                                <div class="field-box small">
+                                    <label class="field-label-mini">관습형 (C)</label>
+                                    <input type="number" id="dp-h5" class="field-input-mini">
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Section 02: Mandalart -->
+                    <section id="dp-sec-2" style="margin-bottom: 4rem;">
+                        <h2
+                            style="font-size: 1.25rem; font-weight: 900; color: #334155; border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem; margin-bottom: 2rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <span
+                                style="background: #334155; color: white; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 4px; font-size: 0.75rem;">02</span>
+                            꿈 보물지도 전략 (Mandalart Strategy)
+                        </h2>
+
+                        <div
+                            style="background: #f1f5f9; padding: 2rem; border-radius: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+                            <input type="text" id="dp-m0" class="dp-doc-input">
+                            <input type="text" id="dp-m1" class="dp-doc-input">
+                            <input type="text" id="dp-m2" class="dp-doc-input">
+                            <input type="text" id="dp-m3" class="dp-doc-input">
+                            <input type="text" id="dp-m4" class="dp-doc-input core"
+                                style="background: #334155; color: white; border: none;">
+                            <input type="text" id="dp-m5" class="dp-doc-input">
+                            <input type="text" id="dp-m6" class="dp-doc-input">
+                            <input type="text" id="dp-m7" class="dp-doc-input">
+                            <input type="text" id="dp-m8" class="dp-doc-input">
+                        </div>
+                    </section>
+
+                    <!-- Section 03: History -->
+                    <section id="dp-sec-3" style="margin-bottom: 2rem;">
+                        <h2
+                            style="font-size: 1.25rem; font-weight: 900; color: #334155; border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem; margin-bottom: 2rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <span
+                                style="background: #334155; color: white; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 4px; font-size: 0.75rem;">03</span>
+                            활동 기록 목록 (Activity Registry)
+                        </h2>
+
+                        <div id="dp-log-list" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <!-- JS Layout -->
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+
+            <!-- Sticky Footer inside document -->
+            <footer
+                style="padding: 2rem 4rem; border-top: 1px solid #e2e8f0; background: #f8fafc; display: flex; justify-content: space-between; align-items: center;">
+                <p style="font-size: 0.75rem; color: #94a3b8; font-weight: 500;">* 본 문서를 저장하면 대시보드에 즉시 반영됩니다.</p>
+                <div style="display: flex; gap: 1rem;">
+                    <button onclick="switchView('dashboard')"
+                        style="padding: 0.8rem 2rem; border-radius: 4px; border: 1px solid #cbd5e1; background: white; font-weight: 700; color: #475569; cursor: pointer;">양식
+                        취소</button>
+                    <button onclick="saveDreamPlanning()"
+                        style="padding: 0.8rem 3rem; border-radius: 4px; border: none; background: #334155; color: white; font-weight: 800; cursor: pointer;">작성
+                        완료 및 제출</button>
+                </div>
+            </footer>
+        </div>
+
+        <style>
+            .field-box {
+                display: flex;
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .field-label {
+                font-size: 0.8rem;
+                font-weight: 800;
+                color: #64748b;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+
+            .field-input {
+                padding: 1rem;
+                border: none;
+                border-bottom: 2px solid #e2e8f0;
+                font-size: 1.1rem;
+                font-weight: 700;
+                color: #1e293b;
+                outline: none;
+                transition: 0.3s;
+            }
+
+            .field-input:focus {
+                border-color: #334155;
+            }
+
+            .field-label-mini {
+                font-size: 0.7rem;
+                font-weight: 800;
+                color: #94a3b8;
+            }
+
+            .field-input-mini {
+                padding: 0.5rem;
+                border: 1px solid #e2e8f0;
+                border-radius: 4px;
+                font-weight: 800;
+                color: #334155;
+                width: 100%;
+                outline: none;
+            }
+
+            .dp-doc-input {
+                width: 100%;
+                aspect-ratio: 1/1;
+                border: 1px solid #cbd5e1;
+                background: white;
+                border-radius: 0;
+                padding: 0.5rem;
+                font-size: 0.85rem;
+                text-align: center;
+                font-weight: 800;
+                outline: none;
+                transition: 0.2s;
+            }
+
+            .dp-doc-input:focus {
+                border-color: #1e293b;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+                z-index: 2;
+                transform: scale(1.02);
+            }
+
+            .dp-doc-input.core {
+                font-size: 1rem;
+            }
+        </style>
+    </div>
+
+    <div id="portfolioModal" class="modal">
+        <div class="modal-content portfolio-modal-content">
+            <button class="close-btn" onclick="closeModal('portfolioModal')"
+                style="top:1.5rem; right:1.5rem;">&times;</button>
+            <header class="port-header">
+                <div>
+                    <h1 style="color:var(--primary); font-size:2rem; font-weight:900;">Student Portfolio</h1>
+                    <p style="color:var(--text-muted); font-weight:700;" id="port-user-desc">학생의 꿈길 성장 기록 요약본</p>
+                </div>
+                <button onclick="window.print()" class="cp-save-btn">
+                    <i data-lucide="printer"></i> PDF로 소장하기
+                </button>
+            </header>
+            <div class="port-body">
+                <aside>
+                    <div class="port-card" style="text-align: center; margin-bottom: 1.5rem;">
+                        <div
+                            style="width:80px; height:80px; background:var(--primary-light); border-radius:50%; margin: 0 auto 1rem; display:flex; align-items:center; justify-content:center;">
+                            <i data-lucide="user" style="width:40px; height:40px; color:var(--primary);"></i>
+                        </div>
+                        <h2 id="port-user-name" style="font-weight:900; margin-bottom:0.5rem">이름</h2>
+                        <span class="lv-tag" id="port-lv-tag">LV.1 탐험가</span>
+
+                        <div class="port-stat-grid">
+                            <div class="port-stat-item">
+                                <span class="port-stat-val" id="count-diary">0</span>
+                                <span class="port-stat-lab">나의 하루</span>
+                            </div>
+                            <div class="port-stat-item">
+                                <span class="port-stat-val" id="count-reading">0</span>
+                                <span class="port-stat-lab">매일 독서</span>
+                            </div>
+                            <div class="port-stat-item">
+                                <span class="port-stat-val" id="count-activity">0</span>
+                                <span class="port-stat-lab">매월 활동</span>
+                            </div>
+                            <div class="port-stat-item">
+                                <span class="port-stat-val" id="count-exp">0</span>
+                                <span class="port-stat-lab">총 경험치</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="port-card">
+                        <h3 style="font-size:0.9rem; margin-bottom:1rem; color:var(--text-muted);">성향 가시화 (Holland)</h3>
+                        <div id="port-radar-box" style="display:flex; justify-content:center;">
+                            <svg id="radar-chart-port" width="200" height="200"></svg>
+                        </div>
+                    </div>
+                </aside>
+
+                <main>
+                    <section class="port-card" style="margin-bottom: 2rem;">
+                        <h3 style="margin-bottom:1.5rem;"><i data-lucide="award" style="vertical-align: middle;"></i>
+                            Prof. B.K Advice</h3>
+                        <blockquote id="port-advice-text"
+                            style="font-size:1.1rem; border-left: 4px solid var(--accent); padding-left: 1.5rem; color: #475569; font-style: italic;">
+                            "기록은 기억을 지배합니다. 여러분의 꿈을 향한 발걸음 하나하나를 응원합니다."
+                        </blockquote>
+                    </section>
+
+                    <section class="port-card" style="margin-bottom: 2rem;">
+                        <h3 style="margin-bottom:1.5rem;"><i data-lucide="compass" style="vertical-align: middle;"></i>
+                            추천 커리어 패스</h3>
+                        <div id="port-career-list" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <!-- JS에서 채움 -->
+                        </div>
+                    </section>
+
+                    <section class="port-card">
+                        <h3 style="margin-bottom:1.5rem;"><i data-lucide="scroll-text"
+                                style="vertical-align: middle;"></i> 최근 성장 로그</h3>
+                        <div id="port-logs-container" class="port-timeline-mini">
+                            <!-- JS에서 기록 채움 -->
+                        </div>
+                    </section>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // [진로 매칭 데이터베이스]
+        const HOLLAND_MAP = {
+            'R': { name: '실재형', jobs: ['엔지니어', '운동선수', '조리사', '건축가', '기술자'] },
+            'I': { name: '탐구형', jobs: ['연구원', '의사', '데이터 분석가', '사회과학자', '교수'] },
+            'A': { name: '예술형', jobs: ['예술가', '디자이너', '작가', '작곡가', '배우'] },
+            'S': { name: '사회형', jobs: ['교사', '상담가', '지도자', '사회복지사', '간호사'] },
+            'E': { name: '기업형', jobs: ['기업가', '경영자', '변호사', '정치인', '홍보 전문가'] },
+            'C': { name: '관습형', jobs: ['회계사', '공무원', '사서', '은행원', '관리자'] }
+        };
+
+        const HOLLAND_LABELS = ['R', 'I', 'A', 'S', 'E', 'C'];
+
+        const CAREER_DB = {
+            'ENFJ': {
+                '행동추구형': {
+                    'R': ['건축가', '스포츠 에이전트'],
+                    'I': ['심리학자', '교육 컨설턴트'],
+                    'A': ['작가', '뮤지컬 배우', '이벤트 기획자'],
+                    'S': ['교사', '사회복지사', '인사 담당자'],
+                    'E': ['기업가', '정치인', '마케터'],
+                    'C': ['행정가', '프로젝트 매니저']
+                },
+                '탐구추구형': {
+                    'R': ['연구 개발 엔지니어', '데이터 과학자'],
+                    'I': ['과학 연구원', '의사'],
+                    'A': ['미술 평론가', '음악 치료사'],
+                    'S': ['대학교수', '상담 심리사'],
+                    'E': ['전략 기획자', '경영 컨설턴트'],
+                    'C': ['재무 분석가', '도서관 사서']
+                }
+            },
+            'INTP': {
+                '행동추구형': {
+                    'R': ['로봇 공학자', '게임 개발자'],
+                    'I': ['소프트웨어 개발자', '인공지능 연구원'],
+                    'A': ['애니메이터', '음악 프로듀서'],
+                    'S': ['교육 콘텐츠 개발자', '기술 교육 강사'],
+                    'E': ['스타트업 창업가', '기술 컨설턴트'],
+                    'C': ['시스템 분석가', '데이터베이스 관리자']
+                },
+                '탐구추구형': {
+                    'R': ['물리학자', '화학 연구원'],
+                    'I': ['수학자', '철학자'],
+                    'A': ['이론 음악가', '추상 미술가'],
+                    'S': ['학술 연구원', '도서관 사서'],
+                    'E': ['벤처 투자자', '기술 전략가'],
+                    'C': ['회계사', '통계학자']
+                }
+            }
+            // ... 다른 MBTI 유형에 대한 데이터 추가 가능
+        };
+
+        let STATE = {
+            isLoggedIn: false,
+            user: {
+                name: "김미래",
+                lv: 2,
+                exp: 150,
+                nextLvExp: 500,
+                profilePic: "https://api.dicebear.com/7.x/avataaars/svg?seed=Felix"
+            },
+            advice: "미래 대원은 상상력이 풍부하네요! 예술적 감각과 성실함을 동시에 갖춘 인재입니다. 나의 지도의 '작가' 목표에 집중해봐요!",
+            stats: {
+                mbti: "ENFJ",
+                learning: "행동추구형",
+                holland: [40, 50, 90, 80, 45, 35], // 실, 탐, 예, 사, 기, 관
+                vocational: "기계/기술 (R) & 예술/문화 (A)",
+                keywords: [
+                    "꿈", "성장", "도전", "열정", "창의력", "탐험", "배움", "목표", "상상",
+                    "미래", "지식", "발견", "변화", "용기", "행복", "협력", "소통", "리더십",
+                    "문제해결", "분석", "논리", "예술", "음악", "독서", "글쓰기", "발표",
+                    "스포츠", "건강", "자신감", "끈기", "인내", "관찰", "실험", "탐구",
+                    "계획", "실천", "반성", "개선", "공감", "배려", "봉사", "환경", "기술",
+                    "혁신", "세계", "문화", "역사", "철학", "과학", "수학", "언어", "여행"
+                ]
+            },
+            badges: [
+                { id: 'first-step', name: '첫 발자국', icon: 'star', active: true, desc: '첫 기록을 남겼습니다!' },
+                { id: 'book-worm', name: '지식 탐험가', icon: 'book-open', active: false, desc: '독서 기록 5개 달성' },
+                { id: 'explorer', name: '열혈 탐험가', icon: 'map', active: false, desc: '체험 활동 3개 달성' },
+                { id: 'loyal', name: '성실 대원', icon: 'calendar-check', active: false, desc: '나의 하루 10개 달성' }
+            ],
+            mandalart: ["책 2권 읽기", "그림 그리기", "축구 하기", "일기 쓰기", "멋진 동화 작가", "코딩 공부", "전시회 관람", "영어 단어", "자신 있게 발표"],
+            logs: [
+                {
+                    type: 'diary',
+                    title: '설레는 탐험',
+                    text: '오늘은 꿈 탐험대에 처음 들어온 날이야! 만다라트를 채우니 기분이 좋아.',
+                    date: '2026. 03. 01.',
+                    weather: '☀️'
+                },
+                {
+                    type: 'reading',
+                    title: '어린 왕자',
+                    text: '가장 중요한 건 눈에 보이지 않는다는 말이 감동적이었어.',
+                    date: '2026. 03. 02.',
+                    cue: '중요한 것, 관계, 책임',
+                    notes: '여우와의 대화를 통해 관계의 소중함을 배웠다.',
+                    summary: '가장 중요한 건 눈에 보이지 않는다는 말이 감동적이었어.'
+                }
+            ]
+        };
+
+        const EXP_REWARDS = {
+            diary: 20,
+            reading: 50,
+            activity: 100,
+            mandalart: 10
+        };
+
+        async function init() {
+            await loadData();
+            lucide.createIcons();
+            drawRadar();
+            renderDashboard();
+            updateUserUI();
+        }
+
+        // [데이터 관리 로직 - IndexedDB 기반으로 업그레이드]
+        async function saveData() {
+            try {
+                // 저장 중 상태 표시 (옵션)
+                const saveStatus = document.createElement('div');
+                saveStatus.style.cssText = 'position:fixed; bottom:20px; right:20px; background:rgba(0,0,0,0.7); color:white; padding:10px 20px; border-radius:30px; font-size:0.8rem; z-index:10000; animation: fadeOut 2s forwards;';
+                saveStatus.innerText = '데이터 저장 중... 💾';
+                document.body.appendChild(saveStatus);
+                setTimeout(() => saveStatus.remove(), 2000);
+
+                await DBManager.set('pathway_state', STATE);
+            } catch (err) {
+                console.error("데이터 저장 실패:", err);
+            }
+        }
+
+        async function loadData() {
+            try {
+                // 1. IndexedDB에서 먼저 시도
+                const saved = await DBManager.get('pathway_state');
+                if (saved) {
+                    STATE = saved;
+                    console.log("IndexedDB에서 데이터를 로드했습니다.");
+                } else {
+                    // 2. 없으면 기존 LocalStorage에서 마이그레이션 시도
+                    const legacy = localStorage.getItem('pathway_state');
+                    if (legacy) {
+                        STATE = JSON.parse(legacy);
+                        console.log("LocalStorage에서 데이터를 마이그레이션했습니다.");
+                        await saveData(); // IndexedDB로 이전 저장
+                    }
+                }
+            } catch (err) {
+                console.error("데이터 로드 실패:", err);
+            }
+        }
+
+        let TIMELINE_DISPLAY_LIMIT = 10;
+
+        function renderDashboard() {
+            checkAchievements();
+
+            const grid = document.getElementById('mandala-grid');
+            if (grid) {
+                grid.innerHTML = STATE.mandalart.map((t, i) => `
+                    <div class="mandala-cell ${i === 4 ? 'center' : ''}" onclick="openEditMandala(${i})">${t}</div>
+                `).join('');
+            }
+
+            const box = document.getElementById('timeline-box');
+            if (box) {
+                const totalLogs = STATE.logs.length;
+                const reversedLogs = STATE.logs.slice().reverse();
+                const displayLogs = reversedLogs.slice(0, TIMELINE_DISPLAY_LIMIT);
+
+                let timelineHtml = displayLogs.map((l, idx) => {
+                    const originalIdx = totalLogs - 1 - idx;
+                    return `
+                    <div class="log-item ${l.type}" onclick="viewDetail(${originalIdx})" style="cursor:pointer; transition: 0.2s;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem">
+                            <span style="font-size:0.75rem; color:var(--text-muted);">${l.date}</span>
+                            <span style="font-size:0.7rem; font-weight:800; color:var(--primary); background:var(--primary-light); padding:2px 8px; border-radius:10px;">${l.type.toUpperCase()}</span>
+                        </div>
+                        <div style="font-weight:900; font-size:1.1rem; margin-bottom:0.4rem">${l.title}</div>
+                        <div style="font-size:0.9rem; color:#475569">${l.text.substring(0, 80)}${l.text.length > 80 ? '...' : ''}</div>
+                    </div>
+                `}).join('');
+
+                if (totalLogs > TIMELINE_DISPLAY_LIMIT) {
+                    timelineHtml += `
+                        <button onclick="event.stopPropagation(); TIMELINE_DISPLAY_LIMIT += 10; renderDashboard();" 
+                                style="width:100%; padding:1rem; background:var(--bg-main); border:1px dashed var(--border); border-radius:15px; color:var(--primary); font-weight:800; cursor:pointer; margin-top:1rem; transition:0.2s;">
+                            활동 기록 더보기 (${TIMELINE_DISPLAY_LIMIT}/${totalLogs})
+                        </button>`;
+                }
+
+                box.innerHTML = timelineHtml;
+            }
+
+            // [추가] 배지 렌더링
+            const badgeBar = document.getElementById('badge-display-bar');
+            if (badgeBar) {
+                badgeBar.innerHTML = STATE.badges.map(b => `
+                    <div class="badge-circle ${b.active ? 'active' : ''}" title="${b.name}: ${b.desc}" style="width:36px; height:36px">
+                        <i data-lucide="${b.icon}" style="color:${b.active ? '#f59e0b' : '#cbd5e1'}; width:16px"></i>
+                    </div>
+                `).join('');
+            }
+
+            // [수정] 유기적 워드 클라우드 렌더링
+            const cloud = document.getElementById('keyword-cloud');
+            if (cloud) {
+                const keywords = STATE.stats.keywords;
+                const count = keywords.length;
+
+                // 이미지 느낌의 색상 팔레트
+                const colors = ["#3b82f6", "#a855f7", "#f43f5e", "#10b981", "#64748b"];
+                const fontSizes = ["2.2rem", "1.8rem", "1.4rem", "1.1rem", "0.9rem", "0.75rem"];
+
+                cloud.innerHTML = '';
+
+                keywords.forEach((kw, i) => {
+                    // Archimedean Spiral 배치 (사이즈 축소에 맞춰 상수 조정)
+                    const angle = 0.6 * i;
+                    const radius = 6.5 * Math.sqrt(i);
+                    const x = 50 + Math.cos(angle) * (radius * 1.3); // 가로 scaling
+                    const y = 50 + Math.sin(angle) * (radius * 0.9); // 세로 scaling
+
+                    // 중요도에 따른 사이즈 결정 (작은 박스용 폰트 사이즈)
+                    const newFontSizes = ["1.3rem", "1.1rem", "0.9rem", "0.8rem", "0.7rem", "0.6rem"];
+                    let sizeIdx = Math.floor(i / 4);
+                    if (sizeIdx >= newFontSizes.length) sizeIdx = newFontSizes.length - 1;
+                    const size = newFontSizes[sizeIdx];
+
+                    const span = document.createElement('span');
+                    span.innerText = kw;
+                    span.style.cssText = `
+                        position: absolute;
+                        left: ${x}%;
+                        top: ${y}%;
+                        transform: translate(-50%, -50%);
+                        font-size: ${size};
+                        font-weight: 900;
+                        color: ${colors[i % colors.length]};
+                        white-space: nowrap;
+                        transition: 0.3s;
+                        cursor: default;
+                        opacity: ${1 - (i * 0.02)};
+                    `;
+
+                    span.onmouseover = () => {
+                        span.style.transform = 'translate(-50%, -50%) scale(1.1)';
+                        span.style.zIndex = '20';
+                        span.style.textShadow = '0 4px 10px rgba(0,0,0,0.1)';
+                    };
+                    span.onmouseout = () => {
+                        span.style.transform = 'translate(-50%, -50%) scale(1)';
+                        span.style.zIndex = '1';
+                        span.style.textShadow = 'none';
+                    };
+
+                    cloud.appendChild(span);
+                });
+            }
+
+            // 추천 진로 렌더링
+            updateCareerUI();
+
+            // Stats UI
+            const mbtiVal = document.getElementById('mbti-val');
+            if (mbtiVal) mbtiVal.innerText = STATE.stats.mbti;
+            const learningVal = document.getElementById('learning-val');
+            if (learningVal) learningVal.innerText = STATE.stats.learning;
+            const vocationalVal = document.getElementById('vocational-val');
+            if (vocationalVal) vocationalVal.innerText = STATE.stats.vocational;
+            const adviceContent = document.getElementById('advice-content');
+            if (adviceContent) adviceContent.innerHTML = STATE.advice;
+
+            lucide.createIcons();
+            drawRadar();
+        }
+
+        function updateCareerUI() {
+            const container = document.getElementById('career-match-container');
+            if (!container) return;
+
+            const recommendations = getCareerMatch();
+            container.innerHTML = recommendations.map(r => `
+                <div style="background:var(--bg-main); border-left:4px solid var(--primary); padding:0.6rem 1rem; border-radius:10px;">
+                    <div style="font-weight:900; color:var(--text-main); font-size:0.95rem;">${r.job}</div>
+                    <div style="font-size:0.75rem; color:var(--text-muted); line-height:1.4;">${r.reason}</div>
+                </div>
+            `).join('');
+        }
+
+        function getCareerMatch() {
+            // Holland Top 2 도출
+            const hollandScores = STATE.stats.holland.map((score, i) => ({ type: HOLLAND_LABELS[i], score }));
+            hollandScores.sort((a, b) => b.score - a.score);
+            const top1 = hollandScores[0].type;
+            const top2 = hollandScores[1].type;
+
+            const mbti = STATE.stats.mbti;
+            const learning = STATE.stats.learning;
+
+            let recommendations = [];
+
+            // 1. CAREER_DB에서 MBTI와 학습유형에 맞는 직업군 탐색
+            if (CAREER_DB[mbti] && CAREER_DB[mbti][learning]) {
+                const mbtiLearningCareers = CAREER_DB[mbti][learning];
+                // Top 1 Holland 유형에 해당하는 직업 우선 추가
+                if (mbtiLearningCareers[top1]) {
+                    mbtiLearningCareers[top1].forEach(job => {
+                        recommendations.push({ job, reason: `주요 흥미 유형(${HOLLAND_MAP[top1].name})과 ${mbti} 성격, ${learning} 학습 유형에 잘 맞습니다.` });
+                    });
+                }
+                // Top 2 Holland 유형에 해당하는 직업 추가 (중복 방지)
+                if (mbtiLearningCareers[top2]) {
+                    mbtiLearningCareers[top2].forEach(job => {
+                        if (!recommendations.some(r => r.job === job)) {
+                            recommendations.push({ job, reason: `두 번째 주요 흥미 유형(${HOLLAND_MAP[top2].name})과 ${mbti} 성격, ${learning} 학습 유형에 잘 맞습니다.` });
+                        }
+                    });
+                }
+            }
+
+            // 2. CAREER_DB에 매칭되는 직업이 없거나 부족할 경우, Holland 기본 직업군에서 보충
+            if (recommendations.length < 3) {
+                const baseJobs = [...HOLLAND_MAP[top1].jobs, ...HOLLAND_MAP[top2].jobs];
+                baseJobs.forEach(job => {
+                    if (recommendations.length < 3 && !recommendations.some(r => r.job === job)) {
+                        let reason = `${HOLLAND_MAP[top1].name}적 흥미가 매우 높습니다.`;
+                        if (HOLLAND_MAP[top2].jobs.includes(job)) {
+                            reason = `${HOLLAND_MAP[top1].name}과 ${HOLLAND_MAP[top2].name}적 흥미가 높습니다.`;
+                        }
+                        recommendations.push({ job, reason });
+                    }
+                });
+            }
+
+            // MBTI & U&I 기반 이유 매칭 (기존 로직을 좀 더 상세하게)
+            const isExtrovert = mbti.startsWith('E');
+            const isIntuitive = mbti.includes('N');
+
+            return recommendations.slice(0, 3).map(rec => {
+                let detailedReason = rec.reason; // 기본 이유를 가져옴
+
+                if (isIntuitive) detailedReason += " 상상력과 통찰력이 뛰어나며, ";
+                else detailedReason += " 꼼꼼하고 실무적인 능력이 뛰어나, ";
+
+                if (isExtrovert) detailedReason += " 타인과 소통하는 환경에서 ";
+                else detailedReason += " 독립적으로 몰입하는 환경에서 ";
+
+                if (learning.includes("행동")) detailedReason += " 역동적으로 성과를 낼 수 있는 직업입니다.";
+                else detailedReason += " 체계적으로 전문성을 쌓기 좋은 직업입니다.";
+
+                return { job: rec.job, reason: detailedReason };
+            });
+        }
+
+        function checkAchievements() {
+            const counts = { diary: 0, reading: 0, activity: 0 };
+            STATE.logs.forEach(l => counts[l.type]++);
+
+            STATE.badges.forEach(b => {
+                if (b.id === 'book-worm' && counts.reading >= 5) b.active = true;
+                if (b.id === 'explorer' && counts.activity >= 3) b.active = true;
+                if (b.id === 'loyal' && counts.diary >= 10) b.active = true;
+            });
+        }
+
+        function updateUserUI() {
+            const lvTag = document.getElementById('lv-display');
+            const mainTitle = document.getElementById('main-title-display');
+            const titles = ["초보 탐험가", "성실한 대원", "우수 탐험대원", "꿈의 지도제작자", "전설의 캡틴"];
+            const titleIndex = Math.min(Math.floor(STATE.user.lv / 2), titles.length - 1);
+
+            if (lvTag) {
+                lvTag.innerText = `LV.${STATE.user.lv} ${titles[titleIndex]}`;
+            }
+            if (mainTitle) {
+                mainTitle.innerText = `${STATE.user.name}의 꿈길`;
+            }
+
+            // Auth UI Update
+            const authBtn = document.getElementById('auth-btn');
+            const authText = document.getElementById('auth-text');
+            const authIcon = document.getElementById('auth-icon');
+
+            if (STATE.isLoggedIn) {
+                authText.innerText = "MY PAGE";
+                authBtn.classList.add('active');
+                if (authIcon) authIcon.setAttribute('data-lucide', 'user');
+                document.getElementById('dream-plan-btn').style.display = 'flex';
+            } else {
+                authText.innerText = "LOGIN";
+                authBtn.classList.remove('active');
+                if (authIcon) authIcon.setAttribute('data-lucide', 'log-in');
+                document.getElementById('dream-plan-btn').style.display = 'none';
+            }
+            lucide.createIcons();
+        }
+
+        function switchView(viewName) {
+            const dashboard = document.getElementById('dashboard-view');
+            const planning = document.getElementById('planning-view');
+
+            if (viewName === 'planning') {
+                dashboard.style.display = 'none';
+                planning.style.display = 'block';
+                window.scrollTo(0, 0);
+            } else {
+                dashboard.style.display = 'block';
+                planning.style.display = 'none';
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function openDreamPlanning() {
+            // Load current data into DP center
+            document.getElementById('dp-mbti').value = STATE.stats.mbti;
+            document.getElementById('dp-learning').value = STATE.stats.learning;
+
+            for (let i = 0; i < 6; i++) {
+                document.getElementById(`dp-h${i}`).value = STATE.stats.holland[i];
+            }
+
+            for (let i = 0; i < 9; i++) {
+                document.getElementById(`dp-m${i}`).value = STATE.mandalart[i];
+            }
+
+            // Render Log Management List (Document Style)
+            const logList = document.getElementById('dp-log-list');
+            logList.innerHTML = STATE.logs.map((l, idx) => `
+                <div style="border-bottom: 1px solid #f1f5f9; padding: 1rem 0; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <span style="font-size: 0.7rem; font-weight: 800; color: #94a3b8; text-transform: uppercase;">${l.type} / ${l.date}</span>
+                        <div style="font-weight: 700; color: #334155; margin-top: 0.2rem;">${l.title}</div>
+                    </div>
+                    <button onclick="viewDetail(${idx})" style="padding: 0.5rem 1rem; border: 1px solid #cbd5e1; background: white; color: #475569; font-size: 0.75rem; font-weight: 700; border-radius: 4px; cursor: pointer; transition: 0.2s;">VIEW / EDIT</button>
+                </div>
+            `).join('');
+
+            switchView('planning');
+            setTimeout(() => lucide.createIcons(), 10);
+        }
+
+        async function saveDreamPlanning() {
+            // Update Stats
+            STATE.stats.mbti = document.getElementById('dp-mbti').value;
+            STATE.stats.learning = document.getElementById('dp-learning').value;
+            for (let i = 0; i < 6; i++) {
+                STATE.stats.holland[i] = parseInt(document.getElementById(`dp-h${i}`).value) || 0;
+            }
+
+            // Update Mandalart
+            for (let i = 0; i < 9; i++) {
+                STATE.mandalart[i] = document.getElementById(`dp-m${i}`).value;
+            }
+
+            await saveData();
+            renderDashboard();
+            updateUserUI();
+            switchView('dashboard');
+            alert("🚀 꿈 설계 센터의 모든 데이터가 성공적으로 동기화되었습니다!");
+        }
+
+        function handleAuthAction() {
+            if (STATE.isLoggedIn) {
+                openMyPage();
+            } else {
+                openModal('loginModal');
+            }
+        }
+
+        async function loginStudent() {
+            const name = document.getElementById('login-name').value;
+            if (!name) return alert("대원 이름을 입력해주세요!");
+
+            STATE.user.name = name;
+            STATE.isLoggedIn = true;
+            await saveData();
+            renderDashboard();
+            updateUserUI();
+            closeModal('loginModal');
+            alert(`${name} 대원님, 환영합니다! 탐험을 시작합니다.`);
+        }
+
+        async function logoutStudent() {
+            if (confirm("정격 로그아웃 하시겠습니까?")) {
+                STATE.isLoggedIn = false;
+                await saveData();
+                closeModal('myPageModal');
+                updateUserUI();
+                alert("성공적으로 로그아웃되었습니다. 다음에 또 만나요!");
+            }
+        }
+
+        // [데이터 백업 및 복구 로직]
+        async function exportData() {
+            try {
+                const data = await DBManager.get('pathway_state');
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const date = new Date().toISOString().split('T')[0];
+                a.href = url;
+                a.download = `pathway_backup_${STATE.user.name}_${date}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+            } catch (err) {
+                console.error("데이터 백업 실패:", err);
+                alert("데이터 백업 중 오류가 발생했습니다.");
+            }
+        }
+
+        async function importData(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            if (!confirm("데이터를 복구합니까? 현재 브라우저에 저장된 데이터는 덮어씌워집니다.")) return;
+
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const importedState = JSON.parse(e.target.result);
+                    // 유효성 체크 (기본적인 구조가 있는지)
+                    if (importedState && importedState.user && importedState.logs) {
+                        STATE = importedState;
+                        await saveData();
+                        alert("데이터 복구가 완료되었습니다! 페이지를 새로고침합니다.");
+                        location.reload();
+                    } else {
+                        alert("올바르지 않은 백업 파일 형식입니다.");
+                    }
+                } catch (err) {
+                    console.error("데이터 복구 실패:", err);
+                    alert("데이터 복구 중 오류가 발생했습니다.");
+                }
+            };
+            reader.readAsText(file);
+            input.value = ''; // 파일 입력 필드 초기화
+        }
+
+        function openMyPage() {
+            document.getElementById('my-name-display').innerText = `${STATE.user.name} 대원`;
+            const titles = ["초보 탐험가", "성실한 대원", "우수 탐험대원", "꿈의 지도제작자", "전설의 캡틴"];
+            const titleIndex = Math.min(Math.floor(STATE.user.lv / 2), titles.length - 1);
+            document.getElementById('my-lv-display').innerText = `LV.${STATE.user.lv} ${titles[titleIndex]}`;
+            document.getElementById('my-exp-total').innerText = `${STATE.user.exp.toLocaleString()} XP`;
+            document.getElementById('my-badge-count').innerText = `${STATE.badges.filter(b => b.active).length}개`;
+            document.getElementById('my-profile-pic').src = STATE.user.profilePic;
+
+            openModal('myPageModal');
+        }
+
+        function triggerProfileUpload() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = async (event) => {
+                    // 고해상도 이미지는 압축 후 저장
+                    const compressed = await DBManager.compressImage(event.target.result, 300, 0.8);
+                    STATE.user.profilePic = compressed;
+                    document.getElementById('my-profile-pic').src = compressed;
+                    await saveData();
+                };
+                reader.readAsDataURL(file);
+            };
+            input.click();
+        }
+
+        async function gainExp(amount) {
+            STATE.user.exp += amount;
+            console.log(`${amount} EXP 획득! 현재: ${STATE.user.exp}/${STATE.user.nextLvExp}`);
+
+            if (STATE.user.exp >= STATE.user.nextLvExp) {
+                levelUp();
+            }
+            await saveData();
+            updateUserUI();
+        }
+
+        function levelUp() {
+            STATE.user.lv++;
+            STATE.user.exp -= STATE.user.nextLvExp;
+            STATE.user.nextLvExp = Math.floor(STATE.user.nextLvExp * 1.5);
+
+            alert(`🎊 축하합니다! 레벨업! [LV.${STATE.user.lv}] 대장님이 선물을 준비하고 계십니다!`);
+            // 여기서 화려한 애니메이션을 추가할 수 있습니다.
+        }
+
+        function drawRadar() {
+            const svg = document.getElementById('radar-chart');
+            if (!svg) return;
+            const centerX = 100, centerY = 100, radius = 70;
+            const labels = ['실재형', '탐구형', '예술형', '사회형', '기업형', '관습형'];
+            const scores = STATE.stats.holland.map(score => score / 100); // Normalize scores to 0-1 range
+
+            let bg = "";
+            for (let r = 1; r <= 4; r++) {
+                let p = [];
+                for (let i = 0; i < 6; i++) {
+                    const a = (Math.PI / 3) * i - Math.PI / 2;
+                    p.push(`${centerX + (radius * r / 4) * Math.cos(a)},${centerY + (radius * r / 4) * Math.sin(a)}`);
+                }
+                bg += `<polygon points="${p.join(' ')}" fill="none" stroke="#fed7aa" stroke-width="1" />`;
+            }
+
+            let data = [];
+            for (let i = 0; i < 6; i++) {
+                const a = (Math.PI / 3) * i - Math.PI / 2;
+                data.push(`${centerX + (radius * scores[i]) * Math.cos(a)},${centerY + (radius * scores[i]) * Math.sin(a)}`);
+                const lx = centerX + (radius + 20) * Math.cos(a);
+                const ly = centerY + (radius + 15) * Math.sin(a);
+                bg += `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="8" font-weight="900" fill="#ea580c">${labels[i]}</text>`;
+            }
+
+            svg.innerHTML = bg + `<polygon points="${data.join(' ')}" fill="rgba(249, 115, 22, 0.3)" stroke="#ea580c" stroke-width="2.5" />`;
+        }
+
+        function openEditMandala(i) {
+            document.getElementById('m-idx').value = i;
+            document.getElementById('m-text').value = STATE.mandalart[i];
+            openModal('mandalaModal');
+        }
+
+        function saveDemoMandala() {
+            STATE.mandalart[document.getElementById('m-idx').value] = document.getElementById('m-text').value;
+            gainExp(EXP_REWARDS.mandalart);
+            renderDashboard();
+            closeModal('mandalaModal');
+        }
+
+        function addDemoLog(type) {
+            let logEntry = {
+                type,
+                date: new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\//g, '. '),
+                title: "작성 완료",
+                text: ""
+            };
+
+            if (type === 'diary') {
+                logEntry.text = document.getElementById('d-text').value;
+                if (!logEntry.text) return;
+                const activeWeather = document.querySelector('.weather-icon.active');
+                logEntry.weather = activeWeather ? activeWeather.innerText : '';
+                document.getElementById('d-text').value = '';
+            }
+            if (type === 'reading') {
+                logEntry.title = document.getElementById('r-title').value || "제목 없는 독서 기록";
+                logEntry.cue = document.getElementById('r-cue').value;
+                logEntry.notes = document.getElementById('r-notes').value;
+                logEntry.summary = document.getElementById('r-summary').value;
+
+                if (!logEntry.summary && !logEntry.notes) return;
+                logEntry.text = logEntry.summary || logEntry.notes.substring(0, 50) + "...";
+
+                document.getElementById('r-title').value = '';
+                document.getElementById('r-cue').value = '';
+                document.getElementById('r-notes').value = '';
+                document.getElementById('r-summary').value = '';
+            }
+            if (type === 'activity') {
+                logEntry.title = document.getElementById('a-title').value || "제목 없는 체험 활동";
+                logEntry.pre = document.getElementById('a-pre').value;
+                logEntry.content = document.getElementById('a-content').value;
+                logEntry.feeling = document.getElementById('a-feeling').value;
+                logEntry.fix = document.getElementById('a-fix').value;
+
+                if (!logEntry.content) return;
+                logEntry.text = logEntry.feeling || logEntry.content.substring(0, 50) + "...";
+
+                // 사진 수집 (Base64)
+                logEntry.images = [];
+                document.querySelectorAll('.img-upload-box img').forEach(img => logEntry.images.push(img.src));
+
+                document.getElementById('a-title').value = '';
+                document.getElementById('a-pre').value = '';
+                document.getElementById('a-content').value = '';
+                document.getElementById('a-feeling').value = '';
+                document.getElementById('a-fix').value = '';
+                // 썸네일 초기화
+                document.querySelectorAll('.img-upload-box').forEach(box => {
+                    box.innerHTML = '<i data-lucide="plus" style="width:24px;"></i><span>사진</span>';
+                });
+                lucide.createIcons();
+            }
+
+            STATE.logs.push(logEntry);
+            gainExp(EXP_REWARDS[type]);
+            renderDashboard();
+            closeModal(type + 'Modal');
+        }
+
+        // [사진 업로드 로직 - 압축 기능 추가]
+        function handleImageUpload(boxIdx) {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = async (event) => {
+                    // 고해상도 이미지는 1200px 정도로 압축
+                    const compressed = await DBManager.compressImage(event.target.result, 1200, 0.7);
+                    const box = document.querySelectorAll('.img-upload-box')[boxIdx];
+                    box.innerHTML = `<img src="${compressed}" style="width:100%; height:100%; object-fit:cover; border-radius:12px;">`;
+                };
+                reader.readAsDataURL(file);
+            };
+            input.click();
+        }
+
+        function viewDetail(idx) {
+            const log = STATE.logs[idx];
+            if (log.type === 'diary') {
+                document.getElementById('d-text').value = log.text;
+                document.getElementById('diary-date').innerText = log.date;
+                // 웨더 세팅
+                document.querySelectorAll('.weather-icon').forEach(i => {
+                    if (i.innerText === log.weather) i.classList.add('active');
+                    else i.classList.remove('active');
+                });
+                openModal('diaryModal');
+            } else if (log.type === 'reading') {
+                document.getElementById('r-title').value = log.title;
+                document.getElementById('r-cue').value = log.cue || '';
+                document.getElementById('r-notes').value = log.notes || '';
+                document.getElementById('r-summary').value = log.summary || '';
+                document.getElementById('r-current-date').innerText = log.date;
+                openModal('readingModal');
+            } else if (log.type === 'activity') {
+                document.getElementById('a-title').value = log.title;
+                document.getElementById('a-pre').value = log.pre || '';
+                document.getElementById('a-content').value = log.content || '';
+                document.getElementById('a-feeling').value = log.feeling || '';
+                document.getElementById('a-fix').value = log.fix || '';
+
+                const boxes = document.querySelectorAll('.img-upload-box');
+                boxes.forEach((box, i) => {
+                    if (log.images && log.images[i]) {
+                        box.innerHTML = `<img src="${log.images[i]}" style="width:100%; height:100%; object-fit:cover; border-radius:12px;">`;
+                    } else {
+                        box.innerHTML = '<i data-lucide="plus" style="width:24px;"></i><span>사진</span>';
+                    }
+                });
+                lucide.createIcons();
+                openModal('activityModal');
+            }
+        }
+
+        function setWeather(el) {
+            document.querySelectorAll('.weather-icon').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function openPortfolio() {
+            document.getElementById('port-user-name').innerText = STATE.user.name;
+            document.getElementById('port-lv-tag').innerText = `${document.getElementById('lv-display').innerText}`;
+            document.getElementById('port-advice-text').innerText = STATE.advice;
+
+            const counts = { diary: 0, reading: 0, activity: 0, exp: STATE.user.exp };
+            STATE.logs.forEach(l => counts[l.type]++);
+
+            document.getElementById('count-diary').innerText = counts.diary;
+            document.getElementById('count-reading').innerText = counts.reading;
+            document.getElementById('count-activity').innerText = counts.activity;
+            document.getElementById('count-exp').innerText = counts.exp;
+
+            // 커리어 추천 렌더링
+            const careerList = document.getElementById('port-career-list');
+            const recommendations = getCareerMatch();
+            careerList.innerHTML = recommendations.map(r => `
+                <div style="border: 1px solid #e2e8f0; padding: 1rem; border-radius: 12px; background: #f8fafc;">
+                    <strong style="display:block; font-size:1.1rem; color:var(--primary); margin-bottom:0.5rem;">${r.job}</strong>
+                    <p style="font-size:0.85rem; color:#64748b; line-height:1.5;">${r.reason}</p>
+                </div>
+            `).join('');
+
+            const logBox = document.getElementById('port-logs-container');
+            logBox.innerHTML = STATE.logs.slice(-5).reverse().map(l => `
+                <div class="pt-item">
+                    <div style="font-weight:800; font-size:0.9rem;">${l.title} <span style="font-weight:400; font-size:0.75rem; color:var(--text-muted); margin-left:0.5rem">${l.date}</span></div>
+                    <div style="font-size:0.85rem; color:#64748b; margin-top:0.2rem">${l.text.substring(0, 100)}...</div>
+                </div>
+            `).join('');
+
+            openModal('portfolioModal');
+
+            // 레이더 차트 재생성 (포트폴리오용)
+            setTimeout(() => {
+                const svg = document.getElementById('radar-chart-port');
+                if (svg) {
+                    svg.innerHTML = '';
+                    const centerX = 100, centerY = 100, radius = 70;
+                    const labels = HOLLAND_LABELS;
+                    const scores = STATE.stats.holland.map(s => s / 100);
+
+                    let bg = "";
+                    for (let r = 1; r <= 4; r++) {
+                        let pts = "";
+                        for (let i = 0; i < 6; i++) {
+                            const angle = (Math.PI * 2 / 6) * i - Math.PI / 2;
+                            pts += `${centerX + Math.cos(angle) * radius * (r / 4)},${centerY + Math.sin(angle) * radius * (r / 4)} `;
+                        }
+                        bg += `<polygon points="${pts}" fill="none" stroke="#e2e8f0" stroke-width="1"/>`;
+                    }
+                    svg.innerHTML += bg;
+
+                    let dataPts = "";
+                    scores.forEach((s, i) => {
+                        const angle = (Math.PI * 2 / 6) * i - Math.PI / 2;
+                        dataPts += `${centerX + Math.cos(angle) * radius * s},${centerY + Math.sin(angle) * radius * s} `;
+                    });
+                    svg.innerHTML += `<polygon points="${dataPts}" fill="rgba(99, 102, 241, 0.4)" stroke="var(--primary)" stroke-width="2"/>`;
+
+                    labels.forEach((l, i) => {
+                        const angle = (Math.PI * 2 / 6) * i - Math.PI / 2;
+                        const tx = centerX + Math.cos(angle) * (radius + 15);
+                        const ty = centerY + Math.sin(angle) * (radius + 15);
+                        svg.innerHTML += `<text x="${tx}" y="${ty}" text-anchor="middle" font-size="10" font-weight="bold" fill="#64748b">${l}</text>`;
+                    });
+                }
+            }, 100);
+        }
+
+        function checkAdminPw() {
+            const pw = document.getElementById('admin-pw').value;
+            if (pw === '1234') {
+                location.href = 'admin.html';
+            } else {
+                alert('비밀번호가 틀렸습니다!');
+            }
+        }
+
+
+        function openModal(id) {
+            const todayStr = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\//g, '. ');
+            if (id === 'diaryModal') {
+                document.getElementById('diary-date').innerText = todayStr;
+            }
+            if (id === 'readingModal') {
+                document.getElementById('r-current-date').innerText = todayStr;
+            }
+            document.getElementById(id).style.display = 'flex';
+        }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        init();
+    </script>
+</body>
+
+</html>
